@@ -444,6 +444,24 @@ export async function deleteKeberangkatan(id: string): Promise<void> {
 
 // ── Agenda ────────────────────────────────────────────────────
 
+function orderBatchAgenda(items: AgendaItemRow[]): AgendaItemRow[] {
+  const days = new Map<string, AgendaItemRow[]>();
+  for (const item of items) {
+    const day = days.get(item.tanggal) ?? [];
+    day.push(item);
+    days.set(item.tanggal, day);
+  }
+
+  return [...days.values()].flatMap((day) => {
+    const positions = new Set(day.map((item) => item.urutan));
+    // Imported rundowns can place activities without a fixed time between timed ones.
+    if (day.some((item) => !item.jam_mulai) && !positions.has(0) && positions.size === day.length) {
+      day.sort((a, b) => a.urutan - b.urutan);
+    }
+    return day;
+  });
+}
+
 export async function fetchAgenda(keberangkatanId: string): Promise<AgendaItemRow[]> {
   const { data, error } = await supabase
     .from('agenda_items')
@@ -456,12 +474,13 @@ export async function fetchAgenda(keberangkatanId: string): Promise<AgendaItemRo
   // Agenda dapat pernah diimpor ulang oleh travel. Satu aktivitas dengan
   // waktu dan detail yang sama hanya perlu ditampilkan sekali ke jamaah.
   const seen = new Set<string>();
-  return (data as AgendaItemRow[]).filter((item) => {
+  const uniqueAgenda = (data as AgendaItemRow[]).filter((item) => {
     const key = [item.tanggal, item.jam_mulai ?? '', item.judul, item.lokasi ?? '', item.deskripsi ?? ''].join('|');
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
+  return orderBatchAgenda(uniqueAgenda);
 }
 
 export async function fetchAgendaForJamaah(
@@ -490,7 +509,7 @@ export async function fetchAgendaForJamaah(
     .order('urutan');
   if (addonError || !addonItems?.length) return baseAgenda;
 
-  const merged = [...baseAgenda, ...(addonItems as ItineraryAddonItemRow[]).map((item) => ({
+  const addons = (addonItems as ItineraryAddonItemRow[]).map((item) => ({
     id: `addon-${item.id}`,
     tenant_id: tenantId,
     keberangkatan_id: keberangkatanId,
@@ -501,8 +520,16 @@ export async function fetchAgendaForJamaah(
     lokasi: item.lokasi,
     urutan: item.urutan,
     created_at: item.created_at,
-  }))];
-  return merged.sort((a, b) => [a.tanggal, a.jam_mulai ?? '', a.urutan].join('|').localeCompare([b.tanggal, b.jam_mulai ?? '', b.urutan].join('|')));
+  }));
+  const merged = [...baseAgenda];
+  for (const addon of addons) {
+    const next = merged.findIndex((item) => item.tanggal > addon.tanggal || (
+      item.tanggal === addon.tanggal && !!addon.jam_mulai && !!item.jam_mulai && item.jam_mulai > addon.jam_mulai
+    ));
+    if (next === -1) merged.push(addon);
+    else merged.splice(next, 0, addon);
+  }
+  return merged;
 }
 
 export async function createAgenda(tenantId: string, keberangkatanId: string, payload: object): Promise<AgendaItemRow> {
