@@ -688,6 +688,36 @@ export async function bulkCreateJamaahWithQuota(tenantId: string, keberangkatanI
   return { inserted: Number(data) };
 }
 
+export type JamaahTerdaftarRow = Pick<JamaahAccountRow, 'id' | 'nama' | 'nomor_jamaah' | 'keberangkatan_id'>;
+
+/** Semua akun jamaah travel (lintas batch), untuk cek nama dobel dan nomor jamaah berikutnya. */
+export async function fetchJamaahTerdaftar(tenantId: string): Promise<JamaahTerdaftarRow[]> {
+  const semua: JamaahTerdaftarRow[] = [];
+  const halaman = 1000;
+  for (let dari = 0; ; dari += halaman) {
+    const { data, error } = await supabase
+      .from('jamaah_accounts')
+      .select('id, nama, nomor_jamaah, keberangkatan_id')
+      .eq('tenant_id', tenantId)
+      .order('id')
+      .range(dari, dari + halaman - 1);
+    if (error) throw new Error(error.message);
+    semua.push(...((data ?? []) as JamaahTerdaftarRow[]));
+    if (!data || data.length < halaman) return semua;
+  }
+}
+
+export type BatchRingkasRow = Pick<KeberangkatanRow, 'id' | 'nama_batch' | 'tanggal_keberangkatan' | 'tanggal_kepulangan' | 'fase_override'>;
+
+export async function fetchBatchRingkas(tenantId: string): Promise<BatchRingkasRow[]> {
+  const { data, error } = await supabase
+    .from('keberangkatan')
+    .select('id, nama_batch, tanggal_keberangkatan, tanggal_kepulangan, fase_override')
+    .eq('tenant_id', tenantId);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as BatchRingkasRow[];
+}
+
 export async function createJamaah(tenantId: string, keberangkatanId: string | null, payload: object): Promise<JamaahAccountRow> {
   const { data, error } = await supabase
     .from('jamaah_accounts')

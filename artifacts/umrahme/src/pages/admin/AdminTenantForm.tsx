@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback, type FormEvent, type ChangeEv
 import { useNavigate, useParams } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import AdminLayout from '../../components/admin/AdminLayout';
+import ImportDaftarWA from '../../components/admin/ImportDaftarWA';
 import {
   fetchTenant, createTenant, updateTenant,
   fetchAgenda, createAgenda, deleteAgenda,
@@ -229,6 +230,7 @@ export default function AdminTenantForm() {
   const [ocrResult, setOcrResult] = useState<Record<string, string | null> | null>(null);
 
   const [importOpen, setImportOpen] = useState(false);
+  const [waImportOpen, setWaImportOpen] = useState(false);
   const [importLoading, setImportLoading] = useState(false);
   const [importError, setImportError] = useState('');
   const [importPreview, setImportPreview] = useState<Array<{ nama: string; nomor_jamaah: string; rombongan: string; nomor_paspor: string }>>([]);
@@ -1716,13 +1718,30 @@ export default function AdminTenantForm() {
             <div className="flex items-center gap-3 mb-5">
               <h2 className="font-bold" style={{ fontSize: '18px', color: '#111827', letterSpacing: '-0.02em' }}>Daftar Jamaah</h2>
               <span className="font-mono text-[10px] uppercase tracking-widest px-2 py-1 rounded-full" style={{ background: 'rgba(67,56,202,0.07)', color: '#4338ca' }}>{jamaahList.length} jamaah</span>
+              {selectedKeberangkatan && (
+                <button type="button" onClick={() => setWaImportOpen(o => !o)} aria-expanded={waImportOpen}
+                  className="ml-auto inline-flex items-center gap-2 px-4 py-2 text-[12px] font-semibold rounded-xl transition-all duration-150"
+                  style={waImportOpen ? { background: '#4338ca', color: '#fff', border: '1px solid #4338ca' } : { background: 'rgba(67,56,202,0.07)', color: '#4338ca', border: '1px solid rgba(67,56,202,0.15)' }}>
+                  Tempel dari WhatsApp
+                </button>
+              )}
               <button type="button" onClick={() => { setImportOpen(o => !o); setImportError(''); setImportPreview([]); }}
-                className="ml-auto inline-flex items-center gap-2 px-4 py-2 text-[12px] font-semibold rounded-xl transition-all duration-150"
+                className={`${selectedKeberangkatan ? '' : 'ml-auto '}inline-flex items-center gap-2 px-4 py-2 text-[12px] font-semibold rounded-xl transition-all duration-150`}
                 style={{ background: 'rgba(67,56,202,0.07)', color: '#4338ca', border: '1px solid rgba(67,56,202,0.15)' }}>
                 <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Import dari Excel/PDF
               </button>
             </div>
+
+            {/* Tempel daftar dari WhatsApp */}
+            {waImportOpen && selectedKeberangkatan && (() => {
+              const batchDipilih = keberangkatanList.find(kb => kb.id === selectedKeberangkatan);
+              return batchDipilih ? (
+                <div className="rounded-2xl px-6 py-6 mb-4" style={{ ...cardStyle, border: '1px solid rgba(67,56,202,0.12)' }}>
+                  <ImportDaftarWA key={batchDipilih.id} tenantId={id!} batch={batchDipilih} onTersimpan={loadJamaah} />
+                </div>
+              ) : null;
+            })()}
 
             {/* Import panel */}
             {importOpen && (
