@@ -1,7 +1,7 @@
 // @refresh reset
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Jamaah } from '../types';
-import { supabase, fetchJamaahSelf, type TenantRow, type KeberangkatanRow } from '../lib/supabase';
+import { supabase, fetchJamaahSelf, fetchKeberangkatanById, type TenantRow, type KeberangkatanRow } from '../lib/supabase';
 import { hitungFaseDariItinerary, hitungFaseEfektif } from '../data/jamaah';
 
 const STORAGE_KEY = 'umrahme.jamaah';
@@ -122,6 +122,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; };
   }, [keberangkatan?.id, keberangkatan?.tanggal_keberangkatan, keberangkatan?.tanggal_kepulangan]);
 
+  // Data batch disimpan di HP sejak login. Ambil ulang tiap app dibuka supaya
+  // perubahan dari panel travel (hotel, link Maps, pembimbing) sampai ke jamaah.
+  useEffect(() => {
+    const lama = keberangkatan;
+    if (!lama?.id) return;
+    let cancelled = false;
+    fetchKeberangkatanById(lama.id)
+      .then((baru) => {
+        if (cancelled || !baru) return;
+        setKeberangkatan(baru);
+        // Nilai di data jamaah yang masih sama dengan batch lama ikut diperbarui;
+        // nilai milik jamaah sendiri (mis. hotel upgrade) dibiarkan.
+        const ikut = (punyaJamaah: string | undefined, dariLama: string | null, dariBaru: string | null) =>
+          punyaJamaah === (dariLama ?? undefined) ? (dariBaru ?? undefined) : punyaJamaah;
+        setJamaah((prev) => prev ? {
+          ...prev,
+          hotelMakkah: ikut(prev.hotelMakkah, lama.hotel_makkah, baru.hotel_makkah),
+          hotelMadinah: ikut(prev.hotelMadinah, lama.hotel_madinah, baru.hotel_madinah),
+          pembimbingNama: ikut(prev.pembimbingNama, lama.guide_name, baru.guide_name),
+          pembimbingWhatsapp: ikut(prev.pembimbingWhatsapp, lama.guide_whatsapp, baru.guide_whatsapp),
+        } : prev);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [keberangkatan?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     try {
       if (keberangkatan) localStorage.setItem(KEBERANGKATAN_STORAGE_KEY, JSON.stringify(keberangkatan));
@@ -152,7 +178,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       })
       .catch(() => {});
-  }, [jamaah?.nomorJamaah, tenant?.id, keberangkatan?.id]);
+  }, [jamaah?.nomorJamaah, tenant?.id, keberangkatan?.id, keberangkatan?.hotel_makkah, keberangkatan?.hotel_madinah]);
 
   const value: AuthValue = {
     jamaah,

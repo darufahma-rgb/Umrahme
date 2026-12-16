@@ -77,6 +77,9 @@ export type KeberangkatanRow = {
   tanggal_kepulangan: string | null;
   hotel_makkah: string | null;
   hotel_madinah: string | null;
+  /** Link Google Maps hotel batch. Opsional: kolom ini baru ada setelah migration_hotel_maps_url.sql. */
+  hotel_makkah_maps_url?: string | null;
+  hotel_madinah_maps_url?: string | null;
   meeting_point: string | null;
   guide_name: string | null;
   guide_whatsapp: string | null;

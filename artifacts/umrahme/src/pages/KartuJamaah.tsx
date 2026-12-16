@@ -1,6 +1,6 @@
 import PageHeader from '../components/PageHeader';
 import { useAuth } from '../context/AuthContext';
-import { getOperationalInfo, whatsappLink } from '../data/travelCompanion';
+import { getOperationalInfo, hotelMapsUrl, whatsappLink } from '../data/travelCompanion';
 
 function IconWhatsapp({ className = '' }: { className?: string }) {
   return (
@@ -127,7 +127,7 @@ export default function KartuJamaah() {
                   </div>
                   {hotel ? (
                     <a
-                      href={`https://maps.google.com/?q=${encodeURIComponent(hotel + (kota.includes('Makkah') ? ' Makkah Saudi Arabia' : ' Madinah Saudi Arabia'))}`}
+                      href={hotelMapsUrl(hotel, kota.includes('Makkah') ? 'Makkah' : 'Madinah', keberangkatan)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[11.5px] font-bold leading-snug text-white/90 active:opacity-60 transition-opacity"

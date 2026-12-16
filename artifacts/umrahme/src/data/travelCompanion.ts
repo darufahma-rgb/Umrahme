@@ -163,6 +163,39 @@ export function getFocusByFase(fase: Fase): {
   };
 }
 
+/** True untuk link Google Maps: maps.app.goo.gl, goo.gl/maps, google.*\/maps, maps.google.* */
+export function isGoogleMapsLink(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    const u = new URL(url.trim());
+    if (u.protocol !== 'https:') return false;
+    const host = u.hostname.toLowerCase();
+    if (host === 'maps.app.goo.gl') return true;
+    if (host === 'goo.gl') return u.pathname.startsWith('/maps');
+    if (!/^(www\.|maps\.)?google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host)) return false;
+    return host.startsWith('maps.') || u.pathname.startsWith('/maps');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Link peta untuk hotel yang tampil ke jamaah. Link Maps dari batch hanya dipakai
+ * kalau hotelnya memang hotel batch; jamaah dengan hotel berbeda (upgrade) tetap
+ * dicarikan lewat nama hotelnya.
+ */
+export function hotelMapsUrl(
+  hotel: string,
+  kota: 'Makkah' | 'Madinah',
+  keberangkatan: KeberangkatanRow | null | undefined,
+): string {
+  const hotelBatch = kota === 'Makkah' ? keberangkatan?.hotel_makkah : keberangkatan?.hotel_madinah;
+  const link = kota === 'Makkah' ? keberangkatan?.hotel_makkah_maps_url : keberangkatan?.hotel_madinah_maps_url;
+  const sama = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  if (link && isGoogleMapsLink(link) && hotelBatch && sama(hotelBatch, hotel)) return link.trim();
+  return `https://maps.google.com/?q=${encodeURIComponent(`${hotel} ${kota} Saudi Arabia`)}`;
+}
+
 export function whatsappLink(phone: string, message = "Assalamu'alaikum, saya butuh bantuan selama perjalanan umrah."): string {
   const clean = phone.replace(/\D/g, '');
   const normalized = clean.startsWith('0') ? `62${clean.slice(1)}` : clean;

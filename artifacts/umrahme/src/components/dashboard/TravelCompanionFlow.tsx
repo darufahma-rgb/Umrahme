@@ -5,6 +5,7 @@ import { getWaktuSaudi } from '../../lib/waktu';
 import {
   getLatestAnnouncement,
   getOperationalInfo,
+  hotelMapsUrl,
   whatsappLink,
   type TravelAnnouncement,
 } from '../../data/travelCompanion';
@@ -109,7 +110,7 @@ export function TripIdentityCard() {
             hotel ? (
               <a
                 key={city}
-                href={`https://maps.google.com/?q=${encodeURIComponent(hotel + (city === 'Makkah' ? ' Makkah Saudi Arabia' : ' Madinah Saudi Arabia'))}`}
+                href={hotelMapsUrl(hotel, city === 'Makkah' ? 'Makkah' : 'Madinah', keberangkatan)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block rounded-xl bg-surface-bone px-2.5 py-2 active:opacity-60 transition-opacity"

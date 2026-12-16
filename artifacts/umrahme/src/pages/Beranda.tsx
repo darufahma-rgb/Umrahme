@@ -18,7 +18,7 @@ import GlobalSearch from '../components/GlobalSearch';
 import { TravelCompanionFlow } from '../components/dashboard/TravelCompanionFlow';
 import { checklistItems } from '../data/checklist';
 import { daftarLokasi } from '../data/lokasi';
-import { getOperationalInfo } from '../data/travelCompanion';
+import { getOperationalInfo, hotelMapsUrl } from '../data/travelCompanion';
 import { fetchAgenda, fetchMyJamaahDocuments, type AgendaItemRow } from '../lib/supabase';
 import { getWaktuSaudi } from '../lib/waktu';
 import type { Fase } from '../types';
@@ -317,7 +317,7 @@ function SmartAccessPanel({ desktop = false }: { desktop?: boolean }) {
           ].map((item) => (
             <a
               key={item.label}
-              href={`https://maps.google.com/?q=${encodeURIComponent(item.value + ' ' + item.city + ' Saudi Arabia')}`}
+              href={hotelMapsUrl(item.value, item.city === 'Makkah' ? 'Makkah' : 'Madinah', keberangkatan)}
               target="_blank"
               rel="noreferrer"
               className="min-w-0 overflow-hidden rounded-xl bg-surface-bone px-3 py-2 active:opacity-70 transition-opacity"

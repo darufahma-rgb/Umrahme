@@ -17,6 +17,7 @@ import {
   type KeberangkatanRow, type JamaahAccountRow, type AgendaItemRow, type TravelAnnouncementRow, type HelpRequestRow, type HelpRequestStatus, type EquipmentCatalogRow, type EquipmentAssignmentRow, type EquipmentAssignmentStatus, type TenantQuotaBalance, type ItineraryAddonRow, type ItineraryAddonItemRow,
   supabase,
 } from '../../lib/supabase';
+import { isGoogleMapsLink } from '../../data/travelCompanion';
 
 /* ─── Helpers ─────────────────────────────────────────────────────── */
 
@@ -198,6 +199,9 @@ export default function TravelDashboard() {
   const [kbTanggalPulang, setKbTanggalPulang] = useState('');
   const [kbHotelMakkah, setKbHotelMakkah] = useState('');
   const [kbHotelMadinah, setKbHotelMadinah] = useState('');
+  const [kbHotelMakkahMaps, setKbHotelMakkahMaps] = useState('');
+  const [kbHotelMadinahMaps, setKbHotelMadinahMaps] = useState('');
+  const [kbHadMapsLinks, setKbHadMapsLinks] = useState(false);
   const [kbMeetingPoint, setKbMeetingPoint] = useState('');
   const [kbGuideName, setKbGuideName] = useState('');
   const [kbGuideWhatsapp, setKbGuideWhatsapp] = useState('');
@@ -441,6 +445,9 @@ export default function TravelDashboard() {
       setKbTanggalPulang(kb.tanggal_kepulangan ?? '');
       setKbHotelMakkah(kb.hotel_makkah ?? '');
       setKbHotelMadinah(kb.hotel_madinah ?? '');
+      setKbHotelMakkahMaps(kb.hotel_makkah_maps_url ?? '');
+      setKbHotelMadinahMaps(kb.hotel_madinah_maps_url ?? '');
+      setKbHadMapsLinks(Boolean(kb.hotel_makkah_maps_url || kb.hotel_madinah_maps_url));
       setKbMeetingPoint(kb.meeting_point ?? '');
       setKbGuideName(kb.guide_name ?? '');
       setKbGuideWhatsapp(kb.guide_whatsapp ?? '');
@@ -453,6 +460,7 @@ export default function TravelDashboard() {
       setKbEditId(null);
       setKbNamaBatch(''); setKbTanggalBerangkat(''); setKbTanggalPulang('');
       setKbHotelMakkah(''); setKbHotelMadinah(''); setKbMeetingPoint('');
+      setKbHotelMakkahMaps(''); setKbHotelMadinahMaps(''); setKbHadMapsLinks(false);
       setKbGuideName(''); setKbGuideWhatsapp('');
       setKbTourLeaderName(''); setKbTourLeaderWhatsapp('');
       setKbEmergencyNote(''); setKbFaseOverride(''); setKbAktif(true);
@@ -469,9 +477,21 @@ export default function TravelDashboard() {
       setKbError('Tanggal kepulangan tidak boleh lebih awal dari tanggal keberangkatan.');
       return;
     }
+    const mapsMakkah = kbHotelMakkahMaps.trim();
+    const mapsMadinah = kbHotelMadinahMaps.trim();
+    if ((mapsMakkah && !isGoogleMapsLink(mapsMakkah)) || (mapsMadinah && !isGoogleMapsLink(mapsMadinah))) {
+      setKbError('Link lokasi hotel harus link Google Maps, misalnya https://maps.app.goo.gl/...');
+      return;
+    }
     setKbSaving(true); setKbError('');
     try {
+      // Kolom link Maps hanya dikirim kalau dipakai, supaya simpan batch tetap jalan
+      // di database yang belum menjalankan migration_hotel_maps_url.sql.
+      const mapsPayload = (mapsMakkah || mapsMadinah || kbHadMapsLinks)
+        ? { hotel_makkah_maps_url: mapsMakkah || null, hotel_madinah_maps_url: mapsMadinah || null }
+        : {};
       const payload = {
+        ...mapsPayload,
         nama_batch: kbNamaBatch.trim(),
         tanggal_keberangkatan: kbTanggalBerangkat || null,
         tanggal_kepulangan: kbTanggalPulang || null,
@@ -1587,6 +1607,11 @@ export default function TravelDashboard() {
                   <div><p className="text-[11px] font-semibold mb-1.5" style={{ color: '#374151' }}>Hotel Makkah</p><StyledInput type="text" value={kbHotelMakkah} onChange={e => setKbHotelMakkah(e.target.value)} placeholder="Nama hotel & kamar" maxLength={120} /></div>
                   <div><p className="text-[11px] font-semibold mb-1.5" style={{ color: '#374151' }}>Hotel Madinah</p><StyledInput type="text" value={kbHotelMadinah} onChange={e => setKbHotelMadinah(e.target.value)} placeholder="Nama hotel & kamar" maxLength={120} /></div>
                 </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div><p className="text-[11px] font-semibold mb-1.5" style={{ color: '#374151' }}>Lokasi Hotel Makkah (Google Maps)</p><StyledInput type="url" value={kbHotelMakkahMaps} onChange={e => setKbHotelMakkahMaps(e.target.value)} placeholder="https://maps.app.goo.gl/..." maxLength={600} /></div>
+                  <div><p className="text-[11px] font-semibold mb-1.5" style={{ color: '#374151' }}>Lokasi Hotel Madinah (Google Maps)</p><StyledInput type="url" value={kbHotelMadinahMaps} onChange={e => setKbHotelMadinahMaps(e.target.value)} placeholder="https://maps.app.goo.gl/..." maxLength={600} /></div>
+                </div>
+                <p className="-mt-2 text-[10.5px]" style={{ color: '#9ca3af' }}>Opsional. Kalau diisi, tombol hotel di HP jamaah membuka titik ini. Kalau kosong, dicari dari nama hotel.</p>
                 <div><p className="text-[11px] font-semibold mb-1.5" style={{ color: '#374151' }}>Titik Kumpul</p><StyledInput type="text" value={kbMeetingPoint} onChange={e => setKbMeetingPoint(e.target.value)} placeholder="Cth: Lobby terminal 2" maxLength={160} /></div>
                 <div style={{ height: '1px', background: 'rgba(0,0,0,0.05)' }} />
                 <div className="grid grid-cols-2 gap-4">
