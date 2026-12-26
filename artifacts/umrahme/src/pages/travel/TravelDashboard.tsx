@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx';
 import { AlertCircle, ArrowRight, CheckCircle2, ClipboardList, HeartPulse, MapPin, MessageCircle, PackageCheck } from 'lucide-react';
 import { useTravelAuth } from '../../context/TravelAuthContext';
 import TravelLayout from '../../components/travel/TravelLayout';
+import PembayaranTab from '../../components/travel/PembayaranTab';
 import {
   fetchKeberangkatan, createKeberangkatan, updateKeberangkatan, deleteKeberangkatan,
   fetchJamaah, createJamaahWithQuota, updateJamaah, deleteJamaah, bulkInsertJamaah, bulkCreateJamaahWithQuota, fetchTenantQuotaBalance,
@@ -43,6 +44,13 @@ function formatDatetime(iso: string) {
   return new Date(iso).toLocaleString('id-ID', {
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
   });
+}
+
+function pesanGagalHapus(err: unknown) {
+  const detail = err instanceof Error ? err.message : '';
+  return detail.includes('jamaah_payments')
+    ? 'Tidak bisa dihapus karena masih ada catatan pembayaran. Hapus dulu pembayarannya di tab Pembayaran.'
+    : `Gagal menghapus. ${detail}`;
 }
 
 function isBatchFinished(batch: Pick<KeberangkatanRow, 'tanggal_kepulangan' | 'fase_override'>) {
@@ -110,13 +118,14 @@ const FASE_OPTIONS: { value: JamaahAccountRow['fase']; label: string }[] = [
   { value: 'selesai', label: 'Selesai' },
 ];
 
-type TabId = 'overview' | 'keberangkatan' | 'jamaah' | 'dokumen' | 'agenda' | 'addon' | 'pengumuman' | 'care' | 'perlengkapan';
+type TabId = 'overview' | 'keberangkatan' | 'jamaah' | 'dokumen' | 'pembayaran' | 'agenda' | 'addon' | 'pengumuman' | 'care' | 'perlengkapan';
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Command Center' },
   { id: 'keberangkatan', label: 'Keberangkatan' },
   { id: 'jamaah', label: 'Jamaah' },
   { id: 'dokumen', label: 'Dokumen' },
+  { id: 'pembayaran', label: 'Pembayaran' },
   { id: 'agenda', label: 'Agenda' },
   { id: 'addon', label: 'Itinerary Addon' },
   { id: 'pengumuman', label: 'Pengumuman' },
@@ -520,7 +529,9 @@ export default function TravelDashboard() {
 
   async function handleDeleteKeberangkatan(kbId: string, nama: string) {
     if (!window.confirm(`Hapus batch "${nama}"? Semua jamaah, agenda, dan pengumuman batch ini juga akan terpengaruh.`)) return;
-    await deleteKeberangkatan(kbId);
+    try {
+      await deleteKeberangkatan(kbId);
+    } catch (err: unknown) { alert(pesanGagalHapus(err)); return; }
     setKeberangkatanList(prev => {
       const next = prev.filter(k => k.id !== kbId);
       if (selectedKeberangkatan === kbId) setSelectedKeberangkatan(next[0]?.id ?? '');
@@ -553,7 +564,9 @@ export default function TravelDashboard() {
 
   async function handleDeleteJamaah(jamaahId: string, nama: string) {
     if (!tenant?.id || !window.confirm(`Hapus jamaah "${nama}"? Jamaah ini tidak bisa login lagi.`)) return;
-    await deleteJamaah(tenant.id, jamaahId);
+    try {
+      await deleteJamaah(tenant.id, jamaahId);
+    } catch (err: unknown) { alert(pesanGagalHapus(err)); return; }
     setJamaahList(prev => prev.filter(j => j.id !== jamaahId));
   }
 
@@ -1328,6 +1341,8 @@ export default function TravelDashboard() {
           )}
         </section>
       )}
+
+      {activeTab === 'pembayaran' && <PembayaranTab key={selectedKeberangkatan} tenant={tenant} batch={selectedBatch} jamaahList={jamaahList.filter(j => j.keberangkatan_id === selectedKeberangkatan)} />}
 
       {activeTab === 'dokumen' && (
         <section>
