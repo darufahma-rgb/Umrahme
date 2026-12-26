@@ -181,6 +181,23 @@
 .lp-jajar figure:nth-child(2) .lp-hp { --l: clamp(108px, 21.5vw, 340px); }
 .lp-jajar figcaption { margin-top: 12px; font-weight: 600; font-size: clamp(13px, 1.2vw, 16px); line-height: 1.3; }
 
+/* Untungnya bagi travel */
+.lp-untung { margin-top: var(--antar); padding: var(--antar) var(--tepi); background: var(--surface-container); display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 88px); align-items: center; }
+.lp-obrolan { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.lp-o-kepala { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; line-height: 1.35; }
+.lp-o-kepala > span { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--merek); color: #fff; font-weight: 700; transition: background-color 0.4s; }
+.lp-o-kepala b { display: block; font-size: 17px; font-weight: 600; }
+.lp-o-kepala small { font-size: 14px; color: var(--on-surface-variant); overflow-wrap: anywhere; }
+.lp-obrolan p { position: relative; max-width: 88%; padding: 10px 58px 11px 16px; background: #fff; border-radius: 4px 20px 20px 20px; line-height: 1.4; }
+.lp-obrolan p b { display: block; font-size: 14px; font-weight: 600; color: var(--on-surface-variant); }
+.lp-obrolan p small { position: absolute; right: 14px; bottom: 9px; font-size: 12px; opacity: 0.75; }
+.lp-obrolan .lp-o-balas { align-self: flex-end; background: var(--merek); color: #fff; border-radius: 20px 4px 20px 20px; }
+.lp-o-balas u { display: block; margin-top: 4px; font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.lp-untung figcaption { margin-top: 14px; font-size: 14px; color: var(--on-surface-variant); }
+.lp-untung dl { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(24px, 3vw, 48px); margin-top: 36px; }
+.lp-untung dt { font-family: var(--tegas); font-weight: 700; font-size: clamp(20px, 1.7vw, 25px); line-height: 1.25; letter-spacing: -0.02em; color: var(--primary); }
+.lp-untung dd { margin-top: 6px; max-width: 38ch; text-wrap: pretty; }
+
 /* Kepala bagian: judul di kiri, satu kalimat pengantar di kolom terakhir */
 .lp-kepala { display: grid; grid-template-columns: 2fr 1fr; gap: 12px var(--sela); align-items: end; margin-bottom: 40px; }
 .lp-kepala p { font-size: 18px; color: var(--on-surface-variant); }
@@ -205,7 +222,14 @@
 /* Panel */
 .lp-panel { margin: 0 var(--tepi); background: var(--primary); color: var(--on-primary); border-radius: var(--sudut-xl); padding: clamp(40px, 4vw, 64px) clamp(20px, 3.4vw, 56px); overflow: hidden; }
 .lp-panel h2 em { color: var(--tertiary-container); }
-.lp-panel figure img { width: 100%; height: auto; aspect-ratio: 236 / 150; object-fit: cover; object-position: top; border-radius: var(--sudut-l); }
+.lp-pilih { display: flex; gap: 4px; margin-bottom: 16px; }
+.lp-pilih button { min-height: 44px; padding: 0 16px; border-radius: 99px; font-size: 16px; font-weight: 600; white-space: nowrap; transition: background-color 0.3s, color 0.3s; }
+.lp-pilih button:hover { background: rgb(255 255 255 / 0.12); }
+.lp-pilih button[aria-pressed='true'] { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.lp .lp-pilih button:focus-visible { outline-color: #fff; }
+.lp-panel-layar { display: grid; overflow: hidden; border-radius: var(--sudut-l); }
+.lp-panel-layar img { grid-area: 1 / 1; width: 100%; height: auto; opacity: 0; transition: opacity 0.35s; }
+.lp-panel-layar img[data-tampil] { opacity: 1; }
 .lp-panel ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px var(--sela); margin-top: 44px; }
 .lp-panel p { color: inherit; }
 .lp-panel .lp-benda { stroke: var(--tertiary-container); }
@@ -305,6 +329,8 @@
   .lp-tanya-hp { border-radius: 0; align-items: start; padding-top: 24px; }
   .lp-tanya-hp .lp-hp { --l: min(64vw, 300px); }
   .lp-warna3 { grid-template-columns: minmax(0, 1fr); }
+  .lp-untung { grid-template-columns: minmax(0, 1fr); }
+  .lp-untung > div { order: -1; }
   .lp-kepala { grid-template-columns: minmax(0, 1fr); margin-bottom: 28px; }
   .lp-fase { grid-template-columns: 1fr 1fr; align-items: start; }
   .lp-fase-foto { grid-column: 1 / -1; }
@@ -374,7 +400,22 @@
   .lp-panel { margin: 0; border-radius: 0; padding: 36px var(--tepi); }
   .lp-panel ul { margin-top: 24px; }
   .lp-panel figure { overflow: hidden; border-radius: var(--sudut-l); }
-  .lp-panel figure img { width: 170%; max-width: none; }
+  .lp-panel .lp-panel-layar { width: 170%; }
+  .lp-pilih { gap: 0; margin-bottom: 12px; }
+  .lp-pilih button { padding: 0 13px; font-size: 14px; }
+  /* Lembar invoice ada di tengah gambar, jadi digeser supaya terlihat utuh. */
+  .lp-panel-layar img:nth-child(3) { transform: translateX(-20.6%); }
+
+  .lp-untung { gap: 28px; }
+  .lp-untung dl { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 18px; }
+  .lp-untung dt { font-size: 18px; }
+  .lp-untung dd { margin-top: 2px; max-width: none; font-size: 14px; line-height: 1.45; }
+  .lp-obrolan { gap: 8px; }
+  .lp-obrolan p { max-width: 92%; font-size: 14px; padding: 8px 52px 9px 14px; }
+  .lp-obrolan p b, .lp-untung figcaption { font-size: 13px; }
+  .lp-o-kepala > span { width: 40px; height: 40px; font-size: 14px; }
+  .lp-o-kepala b { font-size: 15px; }
+  .lp-o-kepala small { font-size: 13px; }
 
   .lp-cara > h2 { margin-bottom: 20px; }
   .lp-cara ol { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -422,6 +463,7 @@
 }
 @media (max-width: 380px) { .lp-masuk-panel { display: none; } }
 @media (max-width: 350px) {
+  .lp-pilih button { padding: 0 9px; font-size: 13px; }
   .lp-isian { flex-basis: 100%; }
   .lp-coba .lp-tombol { flex: 1; }
 }

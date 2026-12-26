@@ -155,6 +155,19 @@ const FAQ = [
   ['Bisa lihat dulu sebelum memutuskan?', 'Bisa. Kami siapkan demo dengan nama dan warna travel Anda, lewat video call atau di kantor Anda. Gratis.'],
 ];
 
+const UNTUNG = [
+  ['Cukup Sekali Jawab', 'Jadwal, hotel, dan status dokumen ada di HP tiap jamaah. Tim Anda tinggal mengirim satu link.'],
+  ['Tagihan Tidak Tercecer', 'Siapa yang lunas, siapa yang lewat jatuh tempo, dan berapa sisanya terlihat di satu halaman.'],
+  ['Terlihat Siap Sejak Awal', 'Sebelum berangkat, jamaah sudah memegang aplikasi dengan nama, logo, dan warna Anda.'],
+  ['Nama Anda Ikut Pulang', 'Sertifikat umrah membawa nama travel Anda, dan bisa dibagikan jamaah ke keluarganya.'],
+];
+
+const OBROLAN = [
+  ['Ibu Ratna', 'Ustadz, besok kumpul jam berapa ya?', '19.02'],
+  ['Pak Hadi', 'Hotel di Madinah yang mana, Ustadz?', '19.03'],
+  ['Ibu Sri', 'Visa saya sudah jadi belum?', '19.05'],
+];
+
 /** Ikon garis khas perjalanan umrah, digambar di kanvas 64 x 64. */
 const BENDA: Record<string, string> = {
   koper: 'M19 20h26a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5V25a5 5 0 0 1 5-5zM24 20V8h16v12M25 29v16M32 29v16M39 29v16M21 54v4M43 54v4',
@@ -290,20 +303,37 @@ function FotoGeser({ src, alt, posisi }: { src: string; alt: string; posisi: str
   );
 }
 
-/** Layar panel yang membesar pelan saat digulir. */
+const LAYAR_PANEL = [
+  { img: 'pembayaran', label: 'Pembayaran', alt: 'Tab Pembayaran di panel travel: total tagihan, yang sudah dibayar, sisa, dan status tiap jamaah' },
+  { img: 'batch', label: 'Kesiapan Batch', alt: 'Command Center di panel travel: kesiapan batch, jumlah jamaah, dan akses jamaah' },
+  { img: 'invoice', label: 'Invoice', alt: 'Invoice atas nama travel berisi pembayaran yang diterima dan sisa tagihan' },
+];
+
+/** Tiga layar panel yang bisa diganti, membesar pelan saat digulir. */
 function GambarPanel() {
   const ref = useRef<HTMLElement>(null);
   const diam = useReducedMotion();
+  const [aktif, setAktif] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.25'] });
   const scale = useTransform(scrollYProgress, [0, 1], [0.94, 1]);
   return (
-    <figure ref={ref} data-ui>
-      <motion.img
-        src="/landing/panel.webp" width={2000} height={1356} loading="lazy"
-        alt="Command Center di panel travel: kesiapan batch, jumlah jamaah, dan akses jamaah"
-        style={diam ? undefined : { scale }}
-      />
-    </figure>
+    <>
+      <div className="lp-pilih" role="group" aria-label="Pilih layar panel">
+        {LAYAR_PANEL.map((l, i) => (
+          <button key={l.img} type="button" aria-pressed={i === aktif} onClick={() => setAktif(i)}>{l.label}</button>
+        ))}
+      </div>
+      <figure ref={ref} data-ui>
+        <motion.div className="lp-panel-layar" style={diam ? undefined : { scale }}>
+          {LAYAR_PANEL.map((l, i) => (
+            <img
+              key={l.img} src={`/landing/panel-${l.img}.webp`} width={2000} height={1271} loading="lazy"
+              alt={i === aktif ? l.alt : ''} data-tampil={i === aktif || undefined}
+            />
+          ))}
+        </motion.div>
+      </figure>
+    </>
   );
 }
 
@@ -566,6 +596,34 @@ function TigaWarna({ waDemo }: { waDemo: string }) {
   );
 }
 
+/** Untungnya bagi travel: satu balasan di grup, lalu empat hasilnya. Ikut nama dan warna pilihan pengunjung. */
+function Untung({ pilihan }: { pilihan: Pilihan | null }) {
+  const nama = pilihan?.nama.trim() || CONTOH[0].nama;
+  const slug = pilihan?.nama.trim() ? nama.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 28) || 'travel-anda' : 'safa-nusantara';
+  const warna = pilihan?.warna.kode ?? CONTOH[0].warna.kode;
+  return (
+    <section className="lp-untung" id="untung">
+      <figure style={{ '--merek': warna } as React.CSSProperties}>
+        <div className="lp-obrolan" data-ui>
+          <div className="lp-o-kepala"><span aria-hidden="true">{inisial(nama)}</span><div><b>Grup Jamaah 14 Januari</b><small>{nama}</small></div></div>
+          {OBROLAN.map(([siapa, isi, jam], i) => (
+            <p key={siapa} className="lp-masuk" style={jeda(i * 4)}><b>{siapa}</b>{isi}<small>{jam}</small></p>
+          ))}
+          <p className="lp-o-balas lp-masuk" style={jeda(14)}>Semuanya ada di aplikasi, Bapak Ibu. Buka link ini, lalu masuk dengan nama lengkap.<u>umrahme.sbs/t/{slug}</u><small>19.06</small></p>
+          <p className="lp-masuk" style={jeda(20)}><b>Ibu Ratna</b>Alhamdulillah, sudah ketemu. Syukran Ustadz.<small>19.08</small></p>
+        </div>
+        <figcaption>Contoh percakapan di grup jamaah.</figcaption>
+      </figure>
+      <div>
+        <h2 className="lp-masuk"><Kata>Jamaah Lebih Tenang.</Kata><br /><em><Kata>Tim Anda Lebih Ringan.</Kata></em></h2>
+        <dl>
+          {UNTUNG.map(([judul, isi], i) => <div key={judul} className="lp-masuk" style={jeda(i)}><dt>{judul}</dt><dd>{isi}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
 function Penutup({ waDemo }: { waDemo: string }) {
   return (
     <footer className="lp-akhir">
@@ -640,6 +698,7 @@ export default function LandingPage() {
 
         <Pertanyaan />
         <TigaWarna waDemo={waDemo} />
+        <Untung pilihan={pilihan} />
 
         <section className="lp-fitur" id="aplikasi">
           <div className="lp-kepala">
