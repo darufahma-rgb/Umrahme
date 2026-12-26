@@ -226,6 +226,35 @@ function LayarContoh({ nama, warna }: { nama: string; warna: string }) {
   );
 }
 
+const AGENDA_CONTOH: [string, string[][]][] = [
+  ['Kamis, 14 Januari', [
+    ['08.00', 'Berkumpul di Terminal 3', 'Bandara Soekarno-Hatta'],
+    ['11.30', 'Penerbangan ke Jeddah', 'Pesawat rombongan'],
+  ]],
+  ['Jumat, 15 Januari', [
+    ['05.40', 'Tiba di Jeddah', 'Lanjut bus ke Makkah'],
+    ['10.00', 'Check-in hotel', 'Pullman Zamzam'],
+    ['20.00', 'Umrah bersama', 'Masjidil Haram'],
+  ]],
+];
+
+/** Layar Agenda jamaah, warnanya ikut pilihan pengunjung. Pendamping LayarContoh, jadi tidak dibacakan. */
+function LayarAgenda() {
+  return (
+    <div className="lp-hp lp-hp-agenda" data-ui aria-hidden="true">
+      <div className="lp-layar">
+        <div className="lp-a-kepala">Agenda Perjalanan</div>
+        {AGENDA_CONTOH.map(([hari, isi]) => (
+          <div className="lp-a-hari" key={hari}>
+            <b>{hari}</b>
+            {isi.map(([jam, acara, tempat]) => <div key={jam}><span>{jam}</span><p>{acara}<small>{tempat}</small></p></div>)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function LayarHp({ img, alt }: { img: string; alt: string }) {
   return (
     <div className="lp-hp" data-ui>
@@ -378,6 +407,7 @@ function Pembuka({ pilihan, setPilihan, waDemo }: {
   const otomatis = !pilihan && terlihat && !diam;
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const turun = useTransform(scrollYProgress, [0, 1], [0, 60]);
+  const naik = useTransform(scrollYProgress, [0, 1], [0, -70]);
 
   useEffect(() => {
     if (!otomatis) return;
@@ -403,40 +433,46 @@ function Pembuka({ pilihan, setPilihan, waDemo }: {
   const warna = pilihan?.warna ?? CONTOH[urutan].warna;
   const nama = pilihan ? pilihan.nama.trim() || 'Nama Travel Anda' : ketik;
 
+  // Ukuran judul mengikuti nama terpanjang yang sedang tampil, supaya tidak berubah-ubah selama mengetik.
+  const panjang = Math.max(14, pilihan ? nama.length : CONTOH[urutan].nama.length);
+
   return (
-    <section className="lp-pembuka" id="atas" ref={ref}>
-        <div className="lp-buka-teks">
-          <h1><Kata>Aplikasi Umrah Atas</Kata><br /><em><Kata>Nama Travel Anda</Kata></em></h1>
-          <p>Jadwal, hotel, doa, dan panduan ibadah untuk setiap jamaah, dengan logo dan warna travel Anda.</p>
-          <form className="lp-coba" onSubmit={(e) => { e.preventDefault(); window.open(waDemo, '_blank', 'noopener'); }}>
-            <div className="lp-baris">
-              <div className="lp-isian"><label htmlFor="lp-nama">Coba ketik nama travel Anda</label><input
-                id="lp-nama" value={pilihan?.nama ?? ''} maxLength={40} autoComplete="organization"
-                placeholder={pilihan ? 'Nama travel Anda' : ketik}
-                onFocus={() => { if (!pilihan) setPilihan({ nama: '', warna }); }}
-                onChange={(e) => setPilihan({ nama: e.target.value, warna })}
-              /></div>
-              <button type="submit" className="lp-tombol"><Panah />Minta demo</button>
-            </div>
-            <div className="lp-warna" role="group" aria-label="Warna travel">
-              {WARNA.map((w) => (
-                <button
-                  key={w.kode} type="button" aria-label={w.nama} title={w.nama} aria-pressed={w.kode === warna.kode}
-                  style={{ '--w': w.kode } as React.CSSProperties}
-                  onClick={() => setPilihan({ nama: pilihan?.nama ?? '', warna: w })}
-                ><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.4" /></svg></button>
-              ))}
-              <span>Pilih warnanya</span>
-            </div>
-          </form>
-        </div>
-        <div className="lp-buka-hp">
-          <img className="lp-latar" src="/landing/foto-nabawi.webp" alt="Kubah hijau dan menara Masjid Nabawi" width={1065} height={1331} />
-          <motion.div style={diam ? undefined : { y: turun }}><LayarContoh nama={nama} warna={warna.kode} /></motion.div>
-        </div>
-        <dl className="lp-fakta">
-          {ANGKA.map(([n, t]) => <div key={t}><dt>{n}</dt><dd>{t}</dd></div>)}
-        </dl>
+    <section className="lp-pembuka" id="atas" ref={ref} style={{ '--merek': warna.kode } as React.CSSProperties}>
+      <div className="lp-buka-teks">
+        <h1 aria-label="Aplikasi umrah atas nama travel Anda">
+          <span aria-hidden="true"><Kata>Aplikasi Umrah Atas Nama</Kata></span>
+          <em aria-hidden="true" className={otomatis ? 'lp-ketik' : undefined} style={{ '--n': panjang } as React.CSSProperties}>{nama || '\u200b'}</em>
+        </h1>
+        <p>Jadwal, hotel, doa, dan panduan ibadah untuk setiap jamaah, dengan logo dan warna travel Anda.</p>
+        <form className="lp-coba" onSubmit={(e) => { e.preventDefault(); window.open(waDemo, '_blank', 'noopener'); }}>
+          <div className="lp-isian">
+            <label htmlFor="lp-nama">Coba ketik nama travel Anda</label>
+            <input
+              id="lp-nama" value={pilihan?.nama ?? ''} maxLength={40} autoComplete="organization" placeholder="Nama travel"
+              onFocus={() => { if (!pilihan) setPilihan({ nama: '', warna }); }}
+              onChange={(e) => setPilihan({ nama: e.target.value, warna })}
+            />
+          </div>
+          <div className="lp-warna" role="group" aria-label="Warna travel">
+            {WARNA.map((w) => (
+              <button
+                key={w.kode} type="button" aria-label={w.nama} title={w.nama} aria-pressed={w.kode === warna.kode}
+                style={{ '--w': w.kode } as React.CSSProperties}
+                onClick={() => setPilihan({ nama: pilihan?.nama ?? '', warna: w })}
+              ><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" /></svg></button>
+            ))}
+          </div>
+          <button type="submit" className="lp-tombol">Minta demo</button>
+        </form>
+      </div>
+      <div className="lp-buka-hp">
+        <img className="lp-latar" src="/landing/foto-nabawi.webp" alt="Kubah hijau dan pelataran Masjid Nabawi" width={1065} height={1331} />
+        <motion.div className="lp-samping" style={diam ? undefined : { y: naik }}><LayarAgenda /></motion.div>
+        <motion.div style={diam ? undefined : { y: turun }}><LayarContoh nama={nama} warna={warna.kode} /></motion.div>
+      </div>
+      <dl className="lp-fakta">
+        {ANGKA.map(([n, t]) => <div key={t}><dt>{n}</dt><dd>{t}</dd></div>)}
+      </dl>
     </section>
   );
 }
@@ -593,7 +629,10 @@ export default function LandingPage() {
         <nav aria-label="Menu utama">
           {MENU.map(([h, l]) => <a key={h} href={h}>{l}</a>)}
         </nav>
-        <Tombol href={waDemo} terang>Minta demo</Tombol>
+        <div className="lp-nav-aksi">
+          <a href="/travel/login" className="lp-masuk-panel">Masuk panel</a>
+          <a className="lp-tombol terang" href={waDemo} {...tautanWa}>Minta demo</a>
+        </div>
       </header>
 
       <main>
