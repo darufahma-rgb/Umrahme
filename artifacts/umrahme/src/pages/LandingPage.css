@@ -260,18 +260,8 @@
 .lp-hitung input::-moz-range-track { height: 16px; border-radius: 8px; background: linear-gradient(to right, var(--primary) calc(var(--isi) - 6px), transparent 0 calc(var(--isi) + 10px), #b9cff2 0); }
 .lp-hitung input::-moz-range-thumb { width: 4px; height: 44px; border: 0; border-radius: 2px; background: var(--primary); }
 
-/* Banding */
-.lp-banding { padding: 0 var(--tepi); }
-.lp-banding table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 32px; table-layout: fixed; }
-.lp-banding :is(th, td) { text-align: left; vertical-align: top; padding: 16px 24px 16px 0; border-bottom: 1px solid var(--outline-variant); }
-.lp-banding thead th { font-size: var(--title); font-weight: 500; }
-.lp-banding tbody th { font-weight: 600; }
-.lp-banding tbody tr:last-child > * { border-bottom: 0; }
-.lp-banding td { color: var(--on-surface-variant); }
-.lp-banding tr > :last-child { color: var(--primary); font-weight: 500; }
-
 /* Tanya jawab */
-.lp-faq { padding: var(--antar) var(--tepi); display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 80px); align-items: start; }
+.lp-faq { padding: 0 var(--tepi) var(--antar); display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 80px); align-items: start; }
 .lp-faq-kepala { position: sticky; top: 104px; }
 .lp-faq-kepala p { margin: 16px 0 24px; max-width: 36ch; font-size: 18px; color: var(--on-surface-variant); }
 
@@ -433,18 +423,6 @@
   .lp-hitung { gap: 4px; }
   .lp-hitung label { font-size: 15px; }
   .lp-hitung output { font-size: 34px; }
-
-  /* Perbandingan: hal di atas, dua jawabannya berdampingan */
-  .lp-banding table { margin-top: 14px; }
-  .lp-banding :is(table, thead, tbody, th, td) { display: block; }
-  .lp-banding tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px; padding: 12px 0; border-bottom: 1px solid var(--outline-variant); }
-  .lp-banding tbody tr:last-child { border: 0; }
-  .lp-banding thead tr { padding: 0 0 8px; }
-  .lp-banding thead th { font-size: 15px; font-weight: 600; }
-  .lp-banding thead th:first-child { display: none; }
-  .lp-banding tr > :is(th, td) { padding: 0; border: 0; }
-  .lp-banding tbody th { grid-column: 1 / -1; font-size: 15px; }
-  .lp-banding td { font-size: 14px; line-height: 1.45; }
 
   .lp-faq { gap: 16px; }
   .lp-faq-kepala p { margin: 8px 0 14px; }

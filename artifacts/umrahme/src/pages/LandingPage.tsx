@@ -136,14 +136,6 @@ const TERMASUK = [
   'Bantuan lewat WhatsApp',
 ];
 
-const BANDING = [
-  ['Isinya', 'Doa dan panduan dasar', 'Doa, panduan, manasik, agenda, hotel, dan peta'],
-  ['Kalau jadwal berubah', 'Tidak bisa diperbarui', 'Diubah dari panel, langsung tampil di HP'],
-  ['Kalau tertinggal', 'Jamaah tidak memegang apa-apa', 'Buka lagi link travel Anda dari HP'],
-  ['Kalau jamaah tersesat', 'Mencari nomor pembimbing', 'Hotel, titik kumpul, dan kontak ada di satu kartu'],
-  ['Setelah pulang', 'Selesai dipakai', 'Sertifikat dan jurnal dengan nama travel Anda'],
-];
-
 const FAQ = [
   ['Apakah jamaah harus mengunduh aplikasi?', 'Tidak. Jamaah membuka link travel Anda di browser HP dan masuk dengan nama lengkap. Kalau mau, aplikasinya bisa dipasang di layar utama tanpa Play Store.'],
   ['Jamaah kami banyak yang sepuh. Bisa pakai?', 'Bisa. Tidak ada email atau kata sandi, dan setelah masuk sekali jamaah tidak perlu masuk ulang setiap membuka.'],
@@ -753,18 +745,6 @@ export default function LandingPage() {
             <p>Total untuk satu keberangkatan. Geser sesuai jumlah jamaah Anda.</p>
             <Tombol href={waDemo} terang>Minta demo</Tombol>
           </div>
-        </section>
-
-        <section className="lp-banding">
-          <h2 className="lp-masuk"><Kata>Dibanding Buku Doa Cetak</Kata></h2>
-          <table className="lp-masuk">
-            <thead><tr><th scope="col"><span className="sr-only">Hal</span></th><th scope="col">Buku Doa</th><th scope="col">Umrahme</th></tr></thead>
-            <tbody>
-              {BANDING.map(([h, b, u]) => (
-                <tr key={h}><th scope="row">{h}</th><td data-kolom="Buku Doa">{b}</td><td data-kolom="Umrahme">{u}</td></tr>
-              ))}
-            </tbody>
-          </table>
         </section>
 
         <section className="lp-faq" id="tanya-jawab">
