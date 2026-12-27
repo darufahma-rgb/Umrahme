@@ -318,10 +318,13 @@ function GambarPanel() {
       <figure ref={ref} data-ui>
         <motion.div className="lp-panel-layar" style={diam ? undefined : { scale }}>
           {LAYAR_PANEL.map((l, i) => (
-            <img
-              key={l.img} src={`/landing/panel-${l.img}.webp`} width={2000} height={1271} loading="lazy"
-              alt={i === aktif ? l.alt : ''} data-tampil={i === aktif || undefined}
-            />
+            <picture key={l.img}>
+              <source media="(max-width: 600px)" srcSet={`/landing/panel-${l.img}-hp.webp`} width={975} height={1225} />
+              <img
+                src={`/landing/panel-${l.img}.webp`} width={2000} height={1271} loading="lazy"
+                alt={i === aktif ? l.alt : ''} data-tampil={i === aktif || undefined}
+              />
+            </picture>
           ))}
         </motion.div>
       </figure>
@@ -675,7 +678,7 @@ export default function LandingPage() {
   return (
     <div className="lp" ref={akar}>
       <header className="lp-nav">
-        <a href="#atas" className="lp-merek" aria-label="Umrahme, ke atas"><img src={logoImg} alt="" />Umrahme</a>
+        <a href="#atas" className="lp-merek" aria-label="Umrahme, Memudahkan Semua. Ke atas"><img src={logoImg} alt="" /><span>Umrahme<small>Memudahkan Semua</small></span></a>
         <nav aria-label="Menu utama">
           {MENU.map(([h, l]) => <a key={h} href={h}>{l}</a>)}
         </nav>
