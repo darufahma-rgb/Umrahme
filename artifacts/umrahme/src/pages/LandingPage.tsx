@@ -661,10 +661,6 @@ export default function LandingPage() {
   const [jumlah, setJumlah] = useState(40);
   useGulirHalus();
 
-  useEffect(() => {
-    document.title = 'Umrahme: aplikasi umrah atas nama travel Anda';
-  }, []);
-
   // Bagian masuk pelan saat digulir. Tanpa IntersectionObserver semuanya langsung tampil.
   useEffect(() => {
     const el = akar.current;

@@ -1,5 +1,6 @@
 // @refresh reset
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import type { Jamaah } from '../types';
 import { supabase, fetchJamaahSelf, fetchKeberangkatanById, type TenantRow, type KeberangkatanRow } from '../lib/supabase';
 import { hitungFaseDariItinerary, hitungFaseEfektif } from '../data/jamaah';
@@ -53,7 +54,14 @@ function applyTenantTheme(tenant: TenantRow | null) {
   const root = document.documentElement;
   root.style.setProperty('--color-primary', tenant?.primary_color ?? DEFAULT_PRIMARY);
   root.style.setProperty('--color-primary-deep', tenant?.primary_deep_color ?? DEFAULT_PRIMARY_DEEP);
-  document.title = tenant?.page_title ?? 'Pendamping Umrah';
+}
+
+/** Judul tab mengikuti halaman. Judul travel hanya untuk aplikasi jamaah, bukan landing page atau panel. */
+function judulTab(pathname: string, tenant: TenantRow | null) {
+  if (pathname === '/') return 'Umrahme: aplikasi umrah atas nama travel Anda';
+  if (/^\/travel(\/|$)/.test(pathname)) return 'Panel Travel | Umrahme';
+  if (/^\/admin(\/|$)/.test(pathname)) return 'Admin | Umrahme';
+  return tenant?.page_title || 'Pendamping Umrah';
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -100,6 +108,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch { /* abaikan */ }
     applyTenantTheme(tenant);
   }, [tenant]);
+
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.title = judulTab(pathname, tenant);
+  }, [pathname, tenant]);
 
   useEffect(() => {
     if (!keberangkatan?.id) return;
