@@ -85,6 +85,7 @@
 @keyframes lp-kedip { 50% { opacity: 0; } }
 .lp-buka-teks > p { margin: 14px auto 0; font-size: 18px; color: var(--on-surface-variant); animation: lp-muncul 0.6s var(--luncur) 0.45s both; }
 .lp-coba { display: flex; align-items: center; gap: 8px; width: min(100%, 720px); margin: 26px auto 0; padding: 7px 7px 7px 28px; background: var(--surface); border: 1px solid var(--outline); border-radius: 99px; text-align: left; transition: border-color 0.3s; animation: lp-muncul 0.6s var(--luncur) 0.55s both; }
+.lp .lp-buka-teks > .lp-jaminan { margin-top: 10px; font-size: 14px; animation-delay: 0.65s; }
 .lp-coba:focus-within { border-color: var(--merek); box-shadow: 0 0 0 1px var(--merek); }
 .lp-isian { flex: 1; min-width: 0; }
 .lp-isian label { display: block; font-size: 12.5px; line-height: 16px; color: var(--on-surface-variant); }
@@ -282,7 +283,11 @@
 .lp-akhir { padding: 0 0 16px; }
 .lp-ajak { background: var(--primary-container); padding: 0 var(--tepi); display: grid; grid-template-columns: 5fr 5fr auto; gap: clamp(24px, 4vw, 64px); align-items: center; overflow: hidden; }
 .lp-ajak > div:first-child { padding: 56px 0; }
-.lp-ajak p { margin: 12px 0 28px; max-width: 46ch; font-size: 18px; }
+.lp-ajak h3 { font-size: 18px; font-weight: 600; }
+.lp-dapat { display: grid; gap: 10px; margin: 12px 0 28px; font-size: 16px; line-height: 1.45; }
+.lp-dapat li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; }
+.lp-dapat .lp-benda { width: 22px; stroke-width: 2; }
+.lp-ajak p { margin: 12px 0 20px; max-width: 46ch; font-size: 18px; }
 .lp-akhir-hp { align-self: end; justify-self: center; display: flex; align-items: flex-start; height: clamp(300px, 27vw, 400px); padding-top: 40px; }
 .lp-akhir-hp .lp-hp { --l: clamp(130px, 13vw, 200px); flex: none; }
 .lp-akhir-hp .lp-hp:nth-child(odd) { margin-top: 36px; }
@@ -353,6 +358,7 @@
   .lp-buka-teks > p { margin-top: 8px; }
   /* Di HP: isian dan tombol satu baris, warna di bawahnya */
   .lp-coba { flex-wrap: wrap; gap: 8px 6px; margin-top: 18px; padding: 0; border: 0; border-radius: 0; background: none; }
+  .lp .lp-buka-teks > .lp-jaminan { margin-top: 6px; font-size: 13px; }
   .lp-coba:focus-within { box-shadow: none; }
   .lp-isian { height: 52px; padding: 6px 14px 0 20px; border: 1px solid var(--outline); border-radius: 99px; background: var(--surface); }
   .lp-isian:focus-within { border-color: var(--merek); box-shadow: 0 0 0 1px var(--merek); }
@@ -436,7 +442,11 @@
 
   .lp-ajak { gap: 0; }
   .lp-ajak > div:first-child { padding-top: 36px; }
-  .lp-ajak p { margin: 8px 0 16px; }
+  .lp-ajak p { margin: 8px 0 14px; }
+  .lp-ajak h3 { font-size: 15px; }
+  .lp-dapat { gap: 8px; margin: 8px 0 18px; font-size: 14px; }
+  .lp-dapat li { grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
+  .lp-dapat .lp-benda { width: 20px; }
   .lp-akhir-hp { height: 230px; padding-top: 28px; }
   .lp-akhir-hp .lp-hp { --l: 118px; }
   .lp-akhir-hp .lp-hp:nth-child(odd) { margin-top: 26px; }
@@ -444,7 +454,7 @@
   .lp-kaki-link div { gap: 0 18px; }
   .lp-kaki-link a, .lp-kaki-link > span { padding: 10px 0; }
 }
-@media (max-width: 419px) { .lp-masuk-panel { display: none; } }
+@media (max-width: 439px) { .lp-masuk-panel { display: none; } }
 @media (max-width: 350px) {
   .lp-pilih button { padding: 0 9px; font-size: 13px; }
   .lp-jajar figcaption { min-height: 3.9em; }

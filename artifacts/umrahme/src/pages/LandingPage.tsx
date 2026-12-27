@@ -6,7 +6,7 @@ import './LandingPage.css';
 const WA_NUMBER = '6281311506025';
 const waLink = (pesan: string) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(pesan)}`;
 const WA_UMUM = waLink(
-  "Assalamu'alaikum, saya pemilik travel umrah dan tertarik dengan Umrahme. Boleh minta info demo?"
+  "Assalamu'alaikum, saya pemilik travel umrah. Boleh dibuatkan contoh aplikasi Umrahme dengan nama travel kami?"
 );
 
 const HARGA = 35_000;
@@ -144,7 +144,7 @@ const FAQ = [
   ['Siapa yang memasukkan data jamaah?', 'Kami. Kirim daftar jamaah dan itinerary lewat WhatsApp, lalu tim Anda mengatur perubahannya dari panel.'],
   ['Bisakah travel lain melihat data jamaah saya?', 'Tidak. Data tiap travel dipisah, dan panel hanya bisa dibuka dengan akun tim Anda.'],
   ['Bagaimana cara membayarnya?', 'Per keberangkatan, sesuai jumlah jamaah. Tidak ada biaya setup, langganan bulanan, atau jumlah minimum.'],
-  ['Bisa lihat dulu sebelum memutuskan?', 'Bisa. Kami siapkan demo dengan nama dan warna travel Anda, lewat video call atau di kantor Anda. Gratis.'],
+  ['Bisa lihat dulu sebelum memutuskan?', 'Bisa. Kami buatkan contoh aplikasi dengan nama dan warna travel Anda, lalu tunjukkan panelnya lewat video call atau di kantor Anda. Gratis.'],
 ];
 
 const UNTUNG = [
@@ -471,7 +471,7 @@ function Pembuka({ pilihan, setPilihan, waDemo }: {
         <p>Jadwal, hotel, doa, dan panduan ibadah untuk setiap jamaah, dengan logo dan warna travel Anda.</p>
         <form className="lp-coba" onSubmit={(e) => { e.preventDefault(); window.open(waDemo, '_blank', 'noopener'); }}>
           <div className="lp-isian">
-            <label htmlFor="lp-nama">Coba ketik nama travel Anda</label>
+            <label htmlFor="lp-nama">Ketik nama travel Anda</label>
             <input
               id="lp-nama" value={pilihan?.nama ?? ''} maxLength={40} autoComplete="organization" placeholder="Nama travel"
               onFocus={() => { if (!pilihan) setPilihan({ nama: '', warna }); }}
@@ -487,8 +487,9 @@ function Pembuka({ pilihan, setPilihan, waDemo }: {
               ><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" /></svg></button>
             ))}
           </div>
-          <button type="submit" className="lp-tombol">Minta demo</button>
+          <button type="submit" className="lp-tombol">Buatkan contoh</button>
         </form>
+        <p className="lp-jaminan">Gratis, lewat WhatsApp. Belum perlu data jamaah.</p>
       </div>
       <div className="lp-buka-hp">
         <img className="lp-latar" src="/landing/foto-nabawi.webp" alt="Kubah hijau dan pelataran Masjid Nabawi" width={1065} height={1331} />
@@ -577,7 +578,7 @@ function TigaWarna({ waDemo }: { waDemo: string }) {
       <div className="lp-warna3-teks">
         <h2 className="lp-masuk"><Kata>Satu Aplikasi.</Kata><br /><em><Kata>Warna Travel Anda.</Kata></em></h2>
         <p className="lp-masuk">Logo, warna, dan foto sampul mengikuti travel Anda, sampai ke sertifikat yang dibawa pulang jamaah. Ketiga travel ini contoh.</p>
-        <div className="lp-masuk"><Tombol href={waDemo}>Lihat dengan nama saya</Tombol></div>
+        <div className="lp-masuk"><Tombol href={waDemo}>Buatkan contoh travel saya</Tombol></div>
       </div>
       <div className="lp-jajar">
         {CONTOH.map((c, i) => (
@@ -619,14 +620,23 @@ function Untung({ pilihan }: { pilihan: Pilihan | null }) {
   );
 }
 
+const DAPAT = [
+  'Link aplikasi dengan nama, logo, dan warna travel Anda',
+  'Satu keberangkatan contoh, lengkap dengan hotel dan agenda',
+  'Login memakai nama Anda sendiri, seperti jamaah',
+  'Panel tim travel, kami tunjukkan lewat video call',
+];
+
 function Penutup({ waDemo }: { waDemo: string }) {
   return (
     <footer className="lp-akhir">
       <div className="lp-ajak">
         <div>
           <h2 className="lp-masuk"><Kata>Berikutnya,</Kata><br /><em><Kata>Travel Anda.</Kata></em></h2>
-          <p className="lp-masuk" style={jeda(1)}>Kirim nama, logo, dan warna travel. Kami tunjukkan aplikasinya dengan nama Anda sendiri, gratis.</p>
-          <div className="lp-masuk" style={jeda(2)}><Tombol href={waDemo}>Minta demo lewat WhatsApp</Tombol></div>
+          <p className="lp-masuk" style={jeda(1)}>Kirim nama dan logo travel, kami buatkan contohnya. Gratis, dan belum perlu data jamaah.</p>
+          <h3 className="lp-masuk" style={jeda(1)}>Yang Anda Terima</h3>
+          <ul className="lp-dapat lp-masuk" style={jeda(2)}>{DAPAT.map((d) => <li key={d}><Benda nama="centang" />{d}</li>)}</ul>
+          <div className="lp-masuk" style={jeda(3)}><Tombol href={waDemo}>Buatkan contoh travel saya</Tombol></div>
         </div>
         <div className="lp-akhir-hp" aria-hidden="true"><LayarHp img="rihlah" alt="" /><LayarHp img="safa" alt="" /><LayarHp img="bintang" alt="" /></div>
         <figure className="lp-qr">
@@ -672,7 +682,7 @@ export default function LandingPage() {
 
   const namaBersih = pilihan?.nama.trim();
   const waDemo = pilihan && namaBersih
-    ? waLink(`Assalamu'alaikum, saya dari ${namaBersih}. Saya mau lihat demo Umrahme dengan nama travel kami, warna ${pilihan.warna.nama.toLowerCase()} (${pilihan.warna.kode}).`)
+    ? waLink(`Assalamu'alaikum, saya dari ${namaBersih}. Boleh dibuatkan contoh aplikasi Umrahme dengan nama travel kami, warna ${pilihan.warna.nama.toLowerCase()} (${pilihan.warna.kode})?`)
     : WA_UMUM;
 
   return (
@@ -684,7 +694,7 @@ export default function LandingPage() {
         </nav>
         <div className="lp-nav-aksi">
           <a href="/travel/login" className="lp-masuk-panel">Masuk panel</a>
-          <a className="lp-tombol terang" href={waDemo} {...tautanWa}>Minta demo</a>
+          <a className="lp-tombol terang" href={waDemo} {...tautanWa}>Contoh gratis</a>
         </div>
       </header>
 
@@ -746,7 +756,7 @@ export default function LandingPage() {
             <input id="lp-jumlah" type="range" min={5} max={200} step={1} value={jumlah} style={{ '--p': (jumlah - 5) / 195 } as React.CSSProperties} onChange={(e) => setJumlah(Number(e.target.value))} />
             <output htmlFor="lp-jumlah">{rupiah(jumlah * HARGA)}</output>
             <p>Total untuk satu keberangkatan. Geser sesuai jumlah jamaah Anda.</p>
-            <Tombol href={waDemo} terang>Minta demo</Tombol>
+            <Tombol href={waDemo} terang>Buatkan contoh travel saya</Tombol>
           </div>
         </section>
 
@@ -754,7 +764,7 @@ export default function LandingPage() {
           <div className="lp-faq-kepala">
             <h2 className="lp-masuk"><Kata>Masih Ada</Kata><br /><em><Kata>Yang Ditanyakan?</Kata></em></h2>
             <p className="lp-masuk">Kalau jawabannya belum ada di sini, tanya langsung lewat WhatsApp.</p>
-            <div className="lp-masuk"><Tombol href={WA_UMUM}>Tanya lewat WhatsApp</Tombol></div>
+            <div className="lp-masuk"><Tombol href={waLink("Assalamu'alaikum, saya mau bertanya tentang Umrahme.")}>Tanya lewat WhatsApp</Tombol></div>
           </div>
           <div className="lp-faq-isi">
             {FAQ.map(([q, a], i) => (
