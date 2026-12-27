@@ -24,6 +24,10 @@ export default function LoginSlug() {
       .finally(() => setTenantLoading(false));
   }, [slug]);
 
+  useEffect(() => {
+    if (tenant) document.title = `${tenant.nama_travel} | Pendamping Umrah`;
+  }, [tenant]);
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!slug) return;

@@ -61,6 +61,8 @@ function judulTab(pathname: string, tenant: TenantRow | null) {
   if (pathname === '/') return 'Umrahme: aplikasi umrah atas nama travel Anda';
   if (/^\/travel(\/|$)/.test(pathname)) return 'Panel Travel | Umrahme';
   if (/^\/admin(\/|$)/.test(pathname)) return 'Admin | Umrahme';
+  // Link login per travel: LoginSlug memasang nama travel dari link, bukan dari sesi tersimpan.
+  if (pathname.startsWith('/t/')) return 'Pendamping Umrah';
   return tenant?.page_title || 'Pendamping Umrah';
 }
 
